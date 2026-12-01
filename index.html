@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>শুভ জন্মদিন মিথিলা! 🎂✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- Twinkling Starfield Background -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Audio Toggle -->
+  <button id="audio-toggle-btn" class="audio-pill" aria-label="মিউজিক চালু বা বন্ধ করুন">
+    <span id="audio-icon">🎵</span>
+    <span id="audio-label">জন্মদিনের গান</span>
+  </button>
+
+  <!-- Section 1: Hero -->
+  <section id="hero-section" class="section hero">
+    <div class="hero-content glass-card">
+      <div class="badge">✨ বিশেষ সারপ্রাইজ ✨</div>
+      <h1 class="hero-title">শুভ জন্মদিন,<br /><span class="highlight">প্রিয় মিথিলা!</span> 🎂</h1>
+      <p class="hero-subtitle">
+        পৃথিবীর সবচেয়ে দুষ্টু, কিন্তু সবচেয়ে আদরের ছোট বোনটার জন্য<br />
+        ভাইয়ের পক্ষ থেকে ছোট্ট একটা ভালোবাসার উপহার 💜
+      </p>
+      <a href="#game-section" class="btn-primary">চলো শুরু করি ✨</a>
+    </div>
+  </section>
+
+  <!-- Section 2: Catch the Stars & Butterflies Game -->
+  <section id="game-section" class="section">
+    <div class="section-header">
+      <h2>⭐ তারা ও প্রজাপতি ধরো 🦋</h2>
+      <p>উড়ন্ত তারা আর প্রজাপতিগুলোতে ট্যাপ করো — প্রতিটার ভেতরে তোমার জন্য এক-একটা মেসেজ লুকানো আছে!</p>
+      <div class="game-progress">আনলক হয়েছে: <span id="game-count">0</span> / 5</div>
+    </div>
+
+    <div id="sky-arena" class="sky-arena glass-card">
+      <!-- Floating butterflies & stars injected by JS -->
+    </div>
+
+    <div id="unlocked-messages" class="unlocked-messages"></div>
+  </section>
+
+  <!-- Section 3: 3D Flip Polaroid Memory Wall -->
+  <section id="memories-section" class="section">
+    <div class="section-header">
+      <h2>📸 আমাদের মজার স্মৃতিগুলো</h2>
+      <p>প্রতিটি ছবির ওপর ট্যাপ বা ক্লিক করে ঘুরিয়ে দেখো পেছনে কী লেখা আছে! 😉</p>
+    </div>
+
+    <div class="polaroid-grid">
+      <div class="polaroid-card" tabindex="0">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="/image/1.jpg" alt="শয়তানের হাড্ডি" loading="lazy" />
+            <span class="polaroid-tag">ট্যাপ করে ঘোরাও ↻</span>
+          </div>
+          <div class="polaroid-back">
+            <h3>শয়তানের হাড্ডি 😜</h3>
+            <p>সবচেয়ে দুষ্টু, কিন্তু আমার সবচেয়ে আদরের বোন! তুই ছাড়া বাসা একদম ফাঁকা লাগে।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="/image/2.jpg" alt="মিথিলার হাসি" loading="lazy" />
+            <span class="polaroid-tag">ট্যাপ করে ঘোরাও ↻</span>
+          </div>
+          <div class="polaroid-back">
+            <h3>পাগলি হাসি ✨</h3>
+            <p>তোর এই প্রাণখোলা হাসিটা যেন সারাজীবন এমনই থাকে, এটাই আমার সবচেয়ে বড় দোয়া!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="/image/3.jpg" alt="লাল টেডি বিয়ার" loading="lazy" />
+            <span class="polaroid-tag">ট্যাপ করে ঘোরাও ↻</span>
+          </div>
+          <div class="polaroid-back">
+            <h3>কিউটনেস ওভারলোড 🧸</h3>
+            <p>লাল টেডি বিয়ারের চেয়েও আমার বোনটা বেশি কিউট! সবসময় এমনই মিষ্টি থাকিস।</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="polaroid-card" tabindex="0">
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="/image/4.jpg" alt="পুরনো জন্মদিন" loading="lazy" />
+            <span class="polaroid-tag">ট্যাপ করে ঘোরাও ↻</span>
+          </div>
+          <div class="polaroid-back">
+            <h3>ছোটবেলার জন্মদিন 🎂</h3>
+            <p>ছোটবেলার সেই কেক কাটার দিনগুলো আজও মনে পড়লে মনটা ভালো হয়ে যায়!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Brother's Letter -->
+  <section id="letter-section" class="section">
+    <div class="letter-card glass-card">
+      <div class="letter-icon">💌</div>
+      <h2>প্রিয় বোন মিথিলা,</h2>
+      <p class="letter-body">
+        আজকের এই বিশেষ দিনে তোকে জানাই জন্মদিনের অনেক অনেক শুভেচ্ছা ও ভালোবাসা।
+        তুই শুধু আমার ছোট বোনই না, তুই আমার জীবনের অন্যতম সেরা একটা আশীর্বাদ।
+        <br /><br />
+        যতই ঝগড়া করি না কেন, মন থেকে সবসময় চাই তুই জীবনে অনেক বড় হও,
+        সবসময় সুস্থ থাকিস আর তোর মুখে যেন এই মিষ্টি হাসিটা কখনো না মুছে যায়।
+        <br /><br />
+        সবসময় মনে রাখবি — তোর যেকোনো প্রয়োজনে তোর ভাই সবসময় তোর পাশে আছে। ইনশাআল্লাহ! 💜
+      </p>
+      <div class="letter-sign">— তোর বড় ভাই ❤️</div>
+    </div>
+  </section>
+
+  <!-- Section 5: Fun Sibling Treat Question -->
+  <section id="treat-section" class="section">
+    <div id="treat-card" class="treat-card glass-card">
+      <div id="treat-step-1">
+        <h2>🍕 একটা জরুরি প্রশ্ন!</h2>
+        <p class="treat-question">জন্মদিনের ট্রিট দিবা তো?</p>
+        <div class="treat-actions">
+          <button id="treat-yes-btn" class="btn-primary">হ্যাঁ, অবশ্যই দিবো! 🍔</button>
+          <button id="treat-no-btn" class="btn-secondary">না দিবো না 😜</button>
+        </div>
+      </div>
+      <div id="treat-step-2" class="hidden">
+        <h2>যাক বাবা! বাঁচা গেলো! 😂🎉</h2>
+        <p>স্ক্রিনশট রেখে দিলাম, ট্রিট কিন্তু মাফ নাই! রেডি থাকিস! 🍕🥤</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Cake & Fireworks Finale -->
+  <section id="finale-section" class="section finale">
+    <div class="finale-card glass-card">
+      <h2>🎂 কেক কাটার সময়!</h2>
+      <p id="cake-instruction">একটা উইশ করে মোমবাতিগুলোতে ট্যাপ করে নিভিয়ে দাও ✨</p>
+
+      <div class="cake-container" id="cake-container">
+        <div class="candles">
+          <button class="candle" aria-label="মোমবাতি ১"><span class="flame"></span></button>
+          <button class="candle" aria-label="মোমবাতি ২"><span class="flame"></span></button>
+          <button class="candle" aria-label="মোমবাতি ৩"><span class="flame"></span></button>
+        </div>
+        <div class="cake-top"></div>
+        <div class="cake-middle"></div>
+        <div class="cake-bottom"></div>
+      </div>
+
+      <div id="finale-celebration" class="hidden">
+        <h3 class="wish-text">🎉 শুভ জন্মদিন মিথিলা! 🎉</h3>
+        <p>আল্লাহ তোকে দীর্ঘায়ু ও অফুরন্ত সুখ দান করুন। আমিন! 🤲💜</p>
+        <button id="restart-btn" class="btn-primary">শুরু থেকে আবার দেখো 🔄</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

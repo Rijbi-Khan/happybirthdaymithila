@@ -1,0 +1,465 @@
+:root {
+  --bg-deep: #0b0618;
+  --bg-mid: #1a0d33;
+  --gold: #ffd166;
+  --pink: #ff7eb3;
+  --lavender: #c77dff;
+  --text: #f8f5ff;
+  --muted: #cbbde2;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Hind Siliguri', sans-serif;
+  background: radial-gradient(circle at top, #241147 0%, var(--bg-deep) 65%);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+#starfield-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.section {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 4.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.audio-pill {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(20, 10, 40, 0.8);
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.audio-pill:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.35);
+}
+
+/* Hero */
+.hero-content {
+  max-width: 680px;
+  width: 100%;
+  padding: 3rem 2rem;
+  text-align: center;
+  animation: floatIn 0.9s ease-out;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 126, 179, 0.16);
+  border: 1px solid rgba(255, 126, 179, 0.4);
+  color: var(--pink);
+  font-size: 0.95rem;
+  margin-bottom: 1.25rem;
+}
+
+.hero-title {
+  font-size: clamp(2.1rem, 6vw, 3.6rem);
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+
+.hero-title .highlight {
+  background: linear-gradient(135deg, var(--gold), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  color: var(--muted);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.btn-primary, .btn-secondary {
+  display: inline-block;
+  padding: 0.85rem 1.8rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink), var(--lavender));
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(255, 126, 179, 0.35);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(255, 126, 179, 0.5);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+}
+
+.section-header {
+  text-align: center;
+  max-width: 640px;
+  margin-bottom: 2rem;
+}
+
+.section-header h2 {
+  font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.section-header p {
+  color: var(--muted);
+}
+
+/* Catch Stars & Butterflies Game */
+.game-progress {
+  margin-top: 0.8rem;
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 209, 102, 0.14);
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.sky-arena {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  height: 360px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(199, 125, 255, 0.14), rgba(11, 6, 24, 0.65));
+}
+
+.sky-target {
+  position: absolute;
+  font-size: 2.3rem;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: none;
+  filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.75));
+  transition: transform 0.2s ease, opacity 0.3s ease;
+  animation: flutter 3s ease-in-out infinite alternate;
+}
+
+.sky-target:hover {
+  transform: scale(1.25);
+}
+
+.unlocked-messages {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.msg-chip {
+  padding: 0.9rem 1.25rem;
+  border-radius: 16px;
+  background: rgba(255, 126, 179, 0.14);
+  border: 1px solid rgba(255, 126, 179, 0.35);
+  color: var(--text);
+  animation: floatIn 0.4s ease-out;
+}
+
+/* 3D Flip Polaroid Memory Wall */
+.polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1020px;
+}
+
+.polaroid-card {
+  perspective: 1000px;
+  height: 320px;
+  cursor: pointer;
+}
+
+.polaroid-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.polaroid-card.flipped .polaroid-inner {
+  transform: rotateY(180deg);
+}
+
+.polaroid-front, .polaroid-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+}
+
+.polaroid-front {
+  background: #fff;
+  padding: 10px 10px 38px;
+  display: flex;
+  flex-direction: column;
+}
+
+.polaroid-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.polaroid-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #3a2359;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.polaroid-back {
+  background: linear-gradient(145deg, #2a1452, #160a2e);
+  transform: rotateY(180deg);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.polaroid-back h3 {
+  color: var(--gold);
+  font-size: 1.35rem;
+}
+
+/* Letter */
+.letter-card {
+  max-width: 680px;
+  width: 100%;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.letter-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.letter-card h2 {
+  color: var(--gold);
+  margin-bottom: 1.25rem;
+}
+
+.letter-body {
+  color: var(--text);
+  font-size: 1.08rem;
+}
+
+.letter-sign {
+  margin-top: 1.5rem;
+  color: var(--pink);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+/* Treat Section */
+.treat-card {
+  position: relative;
+  max-width: 560px;
+  width: 100%;
+  min-height: 290px;
+  padding: 2.5rem 1.75rem;
+  text-align: center;
+  overflow: hidden;
+}
+
+.treat-card h2 {
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+}
+
+.treat-question {
+  font-size: 1.45rem;
+  margin-bottom: 1.75rem;
+}
+
+.treat-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Cake Finale */
+.finale-card {
+  max-width: 580px;
+  width: 100%;
+  padding: 2.5rem 1.75rem;
+  text-align: center;
+}
+
+.finale-card h2 {
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.cake-container {
+  margin: 2.5rem auto 1.5rem;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.candles {
+  display: flex;
+  gap: 22px;
+  margin-bottom: -4px;
+  z-index: 2;
+}
+
+.candle {
+  width: 14px;
+  height: 44px;
+  border: none;
+  border-radius: 4px;
+  background: repeating-linear-gradient(45deg, #ffd166, #ffd166 5px, #ff7eb3 5px, #ff7eb3 10px);
+  position: relative;
+  cursor: pointer;
+}
+
+.flame {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 18px;
+  background: radial-gradient(circle at bottom, #fff6a9, #ff9f1c 60%, #ff4d6d);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  box-shadow: 0 0 16px #ff9f1c;
+  animation: flicker 0.4s infinite alternate;
+}
+
+.candle.out .flame {
+  display: none;
+}
+
+.cake-top {
+  width: 140px;
+  height: 36px;
+  background: #ff7eb3;
+  border-radius: 12px 12px 4px 4px;
+}
+
+.cake-middle {
+  width: 170px;
+  height: 42px;
+  background: #c77dff;
+  border-radius: 8px;
+}
+
+.cake-bottom {
+  width: 200px;
+  height: 48px;
+  background: #9d4edd;
+  border-radius: 8px 8px 14px 14px;
+}
+
+.wish-text {
+  color: var(--gold);
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+#finale-celebration p {
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flutter {
+  from { transform: translateY(0) rotate(-6deg); }
+  to { transform: translateY(-14px) rotate(6deg); }
+}
+
+@keyframes flicker {
+  from { transform: translateX(-50%) scale(1); }
+  to { transform: translateX(-50%) scale(1.12, 0.92); }
+}
