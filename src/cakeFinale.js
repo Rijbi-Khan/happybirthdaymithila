@@ -36,24 +36,39 @@ export function setupCakeFinale() {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
         const source = audioCtx.createMediaStreamSource(micStream);
         const analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.4;
         source.connect(analyser);
 
-        const data = new Uint8Array(analyser.frequencyBinCount);
+        const freqData = new Uint8Array(analyser.frequencyBinCount);
+        const timeData = new Uint8Array(analyser.fftSize);
         micActive = true;
         micBtn.textContent = '💨 এবার মাইকের দিকে ফুঁ দাও!';
 
         const detectBlow = () => {
           if (remaining === 0) return;
-          analyser.getByteFrequencyData(data);
-          let sum = 0;
-          for (let i = 0; i < data.length; i++) sum += data[i];
-          const avg = sum / data.length;
+          analyser.getByteFrequencyData(freqData);
+          analyser.getByteTimeDomainData(timeData);
 
-          // Threshold for blow sound
-          if (avg > 45) {
+          // Blowing creates strong low-frequency wind noise (first ~24 bins)
+          const lowBins = Math.min(24, freqData.length);
+          let lowSum = 0;
+          for (let i = 0; i < lowBins; i++) lowSum += freqData[i];
+          const lowAvg = lowSum / lowBins;
+
+          // Also check peak amplitude in time domain
+          let maxDev = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const dev = Math.abs(timeData[i] - 128);
+            if (dev > maxDev) maxDev = dev;
+          }
+
+          if (lowAvg > 32 || maxDev > 28) {
             const litCandle = candles.find((c) => !c.classList.contains('out'));
             if (litCandle) {
               extinguishCandle(litCandle);
