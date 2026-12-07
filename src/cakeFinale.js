@@ -22,6 +22,9 @@ export function setupCakeFinale() {
       if (micStream) {
         micStream.getTracks().forEach((t) => t.stop());
       }
+      if (audioCtx && audioCtx.state !== 'closed') {
+        audioCtx.close().catch(() => {});
+      }
     }
   };
 
@@ -32,53 +35,102 @@ export function setupCakeFinale() {
   if (micBtn) {
     micBtn.addEventListener('click', async () => {
       if (micActive) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        micBtn.textContent = '❌ এই ব্রাউজারে মাইক সাপোর্ট নেই — ট্যাপ করে নেভাও!';
+        return;
+      }
+
       try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+        } catch {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioCtx();
         if (audioCtx.state === 'suspended') {
           await audioCtx.resume();
         }
+
         const source = audioCtx.createMediaStreamSource(micStream);
         const analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        analyser.smoothingTimeConstant = 0.4;
+        analyser.fftSize = 512;
+        analyser.smoothingTimeConstant = 0.3;
         source.connect(analyser);
 
         const freqData = new Uint8Array(analyser.frequencyBinCount);
         const timeData = new Uint8Array(analyser.fftSize);
         micActive = true;
-        micBtn.textContent = '💨 এবার মাইকের দিকে ফুঁ দাও!';
+
+        let frameCount = 0;
+        let baselineLowSum = 0;
+        let baselineRmsSum = 0;
+        let baselineLow = 10;
+        let baselineRms = 0.015;
+        let lastBlowTime = 0;
 
         const detectBlow = () => {
           if (remaining === 0) return;
+
           analyser.getByteFrequencyData(freqData);
           analyser.getByteTimeDomainData(timeData);
 
-          // Blowing creates strong low-frequency wind noise (first ~24 bins)
-          const lowBins = Math.min(24, freqData.length);
+          const lowBins = Math.min(32, freqData.length);
           let lowSum = 0;
           for (let i = 0; i < lowBins; i++) lowSum += freqData[i];
           const lowAvg = lowSum / lowBins;
 
-          // Also check peak amplitude in time domain
+          let sumSq = 0;
           let maxDev = 0;
           for (let i = 0; i < timeData.length; i++) {
             const dev = Math.abs(timeData[i] - 128);
             if (dev > maxDev) maxDev = dev;
+            const norm = dev / 128;
+            sumSq += norm * norm;
+          }
+          const rms = Math.sqrt(sumSq / timeData.length);
+
+          // Calibrate ambient noise during the first ~15 frames (~250ms)
+          if (frameCount < 15) {
+            frameCount++;
+            baselineLowSum += lowAvg;
+            baselineRmsSum += rms;
+            if (frameCount === 15) {
+              baselineLow = baselineLowSum / 15;
+              baselineRms = baselineRmsSum / 15;
+            }
+            micBtn.textContent = '🎤 মাইক প্রস্তুত হচ্ছে...';
+            requestAnimationFrame(detectBlow);
+            return;
           }
 
-          if (lowAvg > 32 || maxDev > 28) {
+          // Live visual feedback so user can see mic input level
+          const level = Math.min(5, Math.floor((lowAvg / 30) * 5));
+          const bars = '█'.repeat(level) + '░'.repeat(5 - level);
+          micBtn.textContent = `💨 জোরে ফুঁ দাও! [${bars}]`;
+
+          const now = performance.now();
+          const lowThreshold = Math.max(18, baselineLow * 2.1 + 6);
+          const rmsThreshold = Math.max(0.032, baselineRms * 2.4 + 0.012);
+
+          if ((lowAvg > lowThreshold || rms > rmsThreshold || maxDev > 18) && now - lastBlowTime > 320) {
             const litCandle = candles.find((c) => !c.classList.contains('out'));
             if (litCandle) {
+              lastBlowTime = now;
               extinguishCandle(litCandle);
-              setTimeout(() => {
-                if (remaining > 0) requestAnimationFrame(detectBlow);
-              }, 350);
-              return;
             }
           }
-          requestAnimationFrame(detectBlow);
+
+          if (remaining > 0) {
+            requestAnimationFrame(detectBlow);
+          }
         };
 
         detectBlow();
