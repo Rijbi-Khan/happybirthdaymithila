@@ -80,6 +80,20 @@ export function setupCakeFinale() {
         const detectBlow = () => {
           if (remaining === 0) return;
 
+          const now = performance.now();
+          const elapsed = now - lastBlowTime;
+
+          // Ignore microphone input completely for 2 seconds after extinguishing a candle
+          if (lastBlowTime > 0 && elapsed < 2000) {
+            blowFrames = 0;
+            const waitSec = Math.ceil((2000 - elapsed) / 1000);
+            micBtn.textContent = `⏳ ${waitSec} সেকেন্ড পর আবার ফুঁ দাও! (বাকি: ${remaining}টি)`;
+            if (remaining > 0) {
+              requestAnimationFrame(detectBlow);
+            }
+            return;
+          }
+
           analyser.getByteFrequencyData(freqData);
           analyser.getByteTimeDomainData(timeData);
 
@@ -89,11 +103,8 @@ export function setupCakeFinale() {
           const lowAvg = lowSum / lowBins;
 
           let sumSq = 0;
-          let maxDev = 0;
           for (let i = 0; i < timeData.length; i++) {
-            const dev = Math.abs(timeData[i] - 128);
-            if (dev > maxDev) maxDev = dev;
-            const norm = dev / 128;
+            const norm = (timeData[i] - 128) / 128;
             sumSq += norm * norm;
           }
           const rms = Math.sqrt(sumSq / timeData.length);
@@ -112,23 +123,19 @@ export function setupCakeFinale() {
             return;
           }
 
-          const now = performance.now();
-          const lowThreshold = Math.max(20, baselineLow * 2.2 + 8);
-          const rmsThreshold = Math.max(0.036, baselineRms * 2.5 + 0.015);
-          const isBlowing = lowAvg > lowThreshold || rms > rmsThreshold || maxDev > 20;
-          const inCooldown = lastBlowTime > 0 && now - lastBlowTime < 2000;
+          const lowThreshold = Math.max(22, baselineLow * 2.2 + 8);
+          const rmsThreshold = Math.max(0.038, baselineRms * 2.5 + 0.015);
+          const isBlowing = lowAvg > lowThreshold || rms > rmsThreshold;
 
           // Live visual feedback
           const level = Math.min(5, Math.floor((lowAvg / 30) * 5));
           const bars = '█'.repeat(level) + '░'.repeat(5 - level);
-          micBtn.textContent = inCooldown
-            ? `⏳ একটু পর আবার ফুঁ দাও! (বাকি: ${remaining}টি)`
-            : `💨 জোরে ফুঁ দাও! (বাকি: ${remaining}টি) [${bars}]`;
+          micBtn.textContent = `💨 জোরে ফুঁ দাও! (বাকি: ${remaining}টি) [${bars}]`;
 
-          if (!inCooldown && isBlowing) {
+          if (isBlowing) {
             blowFrames++;
-            // Require ~5 consecutive frames (~80ms) of blowing to extinguish 1 candle
-            if (blowFrames >= 5) {
+            // Require ~4 consecutive frames (~65ms) of blowing to extinguish 1 candle
+            if (blowFrames >= 4) {
               const litCandle = candles.find((c) => !c.classList.contains('out'));
               if (litCandle) {
                 lastBlowTime = now;
