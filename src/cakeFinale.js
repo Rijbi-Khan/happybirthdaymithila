@@ -28,18 +28,15 @@ export function setupCakeFinale() {
     }
   };
 
-  const enableTapFallback = () => {
-    candles.forEach((candle) => {
-      candle.addEventListener('click', () => extinguishCandle(candle));
-    });
-  };
+  candles.forEach((candle) => {
+    candle.addEventListener('click', () => extinguishCandle(candle));
+  });
 
   if (micBtn) {
     micBtn.addEventListener('click', async () => {
       if (micActive) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         micBtn.textContent = '❌ এই ব্রাউজারে মাইক সাপোর্ট নেই — ট্যাপ করে নেভাও!';
-        enableTapFallback();
         return;
       }
 
@@ -79,7 +76,6 @@ export function setupCakeFinale() {
         let baselineRms = 0.015;
         let lastBlowTime = 0;
         let blowFrames = 0;
-        let needsBreath = false;
 
         const detectBlow = () => {
           if (remaining === 0) return;
@@ -120,30 +116,23 @@ export function setupCakeFinale() {
           const lowThreshold = Math.max(20, baselineLow * 2.2 + 8);
           const rmsThreshold = Math.max(0.036, baselineRms * 2.5 + 0.015);
           const isBlowing = lowAvg > lowThreshold || rms > rmsThreshold || maxDev > 20;
-
-          // Require a pause (breath) + cooldown before the next candle can be blown out
-          if (needsBreath) {
-            if (!isBlowing && now - lastBlowTime > 900) {
-              needsBreath = false;
-            }
-          }
+          const inCooldown = lastBlowTime > 0 && now - lastBlowTime < 2000;
 
           // Live visual feedback
           const level = Math.min(5, Math.floor((lowAvg / 30) * 5));
           const bars = '█'.repeat(level) + '░'.repeat(5 - level);
-          micBtn.textContent = needsBreath
-            ? `😮‍💨 একটু দম নিয়ে আবার ফুঁ দাও! (বাকি: ${remaining}টি)`
+          micBtn.textContent = inCooldown
+            ? `⏳ একটু পর আবার ফুঁ দাও! (বাকি: ${remaining}টি)`
             : `💨 জোরে ফুঁ দাও! (বাকি: ${remaining}টি) [${bars}]`;
 
-          if (!needsBreath && isBlowing) {
+          if (!inCooldown && isBlowing) {
             blowFrames++;
             // Require ~5 consecutive frames (~80ms) of blowing to extinguish 1 candle
-            if (blowFrames >= 5 && now - lastBlowTime > 1100) {
+            if (blowFrames >= 5) {
               const litCandle = candles.find((c) => !c.classList.contains('out'));
               if (litCandle) {
                 lastBlowTime = now;
                 blowFrames = 0;
-                needsBreath = true;
                 extinguishCandle(litCandle);
               }
             }
@@ -159,7 +148,6 @@ export function setupCakeFinale() {
         detectBlow();
       } catch (err) {
         micBtn.textContent = '❌ মাইক পারমিশন পাওয়া যায়নি — ট্যাপ করে নেভাও!';
-        enableTapFallback();
       }
     });
   }
