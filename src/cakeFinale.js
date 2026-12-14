@@ -28,15 +28,18 @@ export function setupCakeFinale() {
     }
   };
 
-  candles.forEach((candle) => {
-    candle.addEventListener('click', () => extinguishCandle(candle));
-  });
+  const enableTapFallback = () => {
+    candles.forEach((candle) => {
+      candle.addEventListener('click', () => extinguishCandle(candle));
+    });
+  };
 
   if (micBtn) {
     micBtn.addEventListener('click', async () => {
       if (micActive) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         micBtn.textContent = '❌ এই ব্রাউজারে মাইক সাপোর্ট নেই — ট্যাপ করে নেভাও!';
+        enableTapFallback();
         return;
       }
 
@@ -75,6 +78,8 @@ export function setupCakeFinale() {
         let baselineLow = 10;
         let baselineRms = 0.015;
         let lastBlowTime = 0;
+        let blowFrames = 0;
+        let needsBreath = false;
 
         const detectBlow = () => {
           if (remaining === 0) return;
@@ -111,21 +116,39 @@ export function setupCakeFinale() {
             return;
           }
 
-          // Live visual feedback so user can see mic input level
+          const now = performance.now();
+          const lowThreshold = Math.max(20, baselineLow * 2.2 + 8);
+          const rmsThreshold = Math.max(0.036, baselineRms * 2.5 + 0.015);
+          const isBlowing = lowAvg > lowThreshold || rms > rmsThreshold || maxDev > 20;
+
+          // Require a pause (breath) + cooldown before the next candle can be blown out
+          if (needsBreath) {
+            if (!isBlowing && now - lastBlowTime > 900) {
+              needsBreath = false;
+            }
+          }
+
+          // Live visual feedback
           const level = Math.min(5, Math.floor((lowAvg / 30) * 5));
           const bars = '█'.repeat(level) + '░'.repeat(5 - level);
-          micBtn.textContent = `💨 জোরে ফুঁ দাও! [${bars}]`;
+          micBtn.textContent = needsBreath
+            ? `😮‍💨 একটু দম নিয়ে আবার ফুঁ দাও! (বাকি: ${remaining}টি)`
+            : `💨 জোরে ফুঁ দাও! (বাকি: ${remaining}টি) [${bars}]`;
 
-          const now = performance.now();
-          const lowThreshold = Math.max(18, baselineLow * 2.1 + 6);
-          const rmsThreshold = Math.max(0.032, baselineRms * 2.4 + 0.012);
-
-          if ((lowAvg > lowThreshold || rms > rmsThreshold || maxDev > 18) && now - lastBlowTime > 320) {
-            const litCandle = candles.find((c) => !c.classList.contains('out'));
-            if (litCandle) {
-              lastBlowTime = now;
-              extinguishCandle(litCandle);
+          if (!needsBreath && isBlowing) {
+            blowFrames++;
+            // Require ~5 consecutive frames (~80ms) of blowing to extinguish 1 candle
+            if (blowFrames >= 5 && now - lastBlowTime > 1100) {
+              const litCandle = candles.find((c) => !c.classList.contains('out'));
+              if (litCandle) {
+                lastBlowTime = now;
+                blowFrames = 0;
+                needsBreath = true;
+                extinguishCandle(litCandle);
+              }
             }
+          } else {
+            blowFrames = 0;
           }
 
           if (remaining > 0) {
@@ -136,6 +159,7 @@ export function setupCakeFinale() {
         detectBlow();
       } catch (err) {
         micBtn.textContent = '❌ মাইক পারমিশন পাওয়া যায়নি — ট্যাপ করে নেভাও!';
+        enableTapFallback();
       }
     });
   }
