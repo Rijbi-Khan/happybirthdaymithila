@@ -196,12 +196,33 @@ body {
   background: none;
   border: none;
   filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.75));
-  transition: transform 0.2s ease, opacity 0.3s ease;
-  animation: flutter 3s ease-in-out infinite alternate;
+  transition: opacity 0.3s ease;
+  will-change: left, top, transform, opacity;
+}
+
+.sky-star {
+  animation: starBlink 1.3s ease-in-out infinite alternate;
+}
+
+.sky-butterfly {
+  filter: drop-shadow(0 0 14px rgba(255, 126, 179, 0.85));
+}
+
+@keyframes starBlink {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.85);
+    filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.4));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.18);
+    filter: drop-shadow(0 0 18px rgba(255, 235, 140, 1));
+  }
 }
 
 .sky-target:hover {
-  transform: scale(1.25);
+  transform: scale(1.25) !important;
 }
 
 .unlocked-messages {
