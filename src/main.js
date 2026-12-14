@@ -50,10 +50,46 @@ function setupPolaroidFlips() {
   });
 }
 
+function setupPresentReveal() {
+  const card = document.getElementById('present-reveal-card');
+  const mystery = document.getElementById('present-mystery');
+  const unlocked = document.getElementById('present-unlocked');
+  if (!card || !mystery || !unlocked) return;
+
+  const reveal = () => {
+    if (card.dataset.revealed) return;
+    card.dataset.revealed = '1';
+    card.classList.add('revealed');
+    mystery.classList.add('hidden');
+    unlocked.classList.remove('hidden');
+
+    const sparkles = ['✨', '👑', '💜', '🎉', '🌟'];
+    for (let i = 0; i < 12; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'reveal-sparkle';
+      sp.textContent = sparkles[i % sparkles.length];
+      sp.style.left = `${10 + Math.random() * 80}%`;
+      sp.style.top = `${15 + Math.random() * 70}%`;
+      sp.style.animationDelay = `${(Math.random() * 0.25).toFixed(2)}s`;
+      card.appendChild(sp);
+      setTimeout(() => sp.remove(), 1200);
+    }
+  };
+
+  card.addEventListener('click', reveal);
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      reveal();
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initStarfield();
   setupStarsGame();
   setupPolaroidFlips();
+  setupPresentReveal();
   setupTreatGame();
   setupCakeFinale();
 
