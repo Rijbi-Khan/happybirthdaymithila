@@ -96,9 +96,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const audioBtn = document.getElementById('audio-toggle-btn');
   const audioLabel = document.getElementById('audio-label');
   if (audioBtn && audioLabel) {
+    let userToggled = false;
     audioBtn.addEventListener('click', () => {
+      userToggled = true;
       const playing = birthdayAudio.toggle();
       audioLabel.textContent = playing ? 'গান চলছে 🎶' : 'জন্মদিনের গান';
     });
+
+    // Auto-start music on first user interaction anywhere on the page
+    const autoStartOnInteraction = () => {
+      if (!userToggled && !birthdayAudio.isPlaying) {
+        birthdayAudio.start();
+        audioLabel.textContent = 'গান চলছে 🎶';
+      }
+      document.removeEventListener('click', autoStartOnInteraction);
+      document.removeEventListener('touchstart', autoStartOnInteraction);
+    };
+    document.addEventListener('click', autoStartOnInteraction, { once: true });
+    document.addEventListener('touchstart', autoStartOnInteraction, { once: true });
   }
 });
