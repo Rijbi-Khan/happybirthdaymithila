@@ -1,3 +1,5 @@
+import { birthdayAudio } from './audio.js';
+
 export function setupCakeFinale() {
   const candles = Array.from(document.querySelectorAll('.candle'));
   const celebration = document.getElementById('finale-celebration');
@@ -25,6 +27,7 @@ export function setupCakeFinale() {
       if (audioCtx && audioCtx.state !== 'closed') {
         audioCtx.close().catch(() => {});
       }
+      birthdayAudio.setDuck(false);
     }
   };
 
@@ -68,6 +71,7 @@ export function setupCakeFinale() {
         const freqData = new Uint8Array(analyser.frequencyBinCount);
         const timeData = new Uint8Array(analyser.fftSize);
         micActive = true;
+        birthdayAudio.setDuck(true);
 
         let frameCount = 0;
         let baselineLowSum = 0;
