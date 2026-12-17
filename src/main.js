@@ -103,6 +103,12 @@ document.addEventListener('DOMContentLoaded', () => {
       audioLabel.textContent = playing ? 'গান চলছে 🎶' : 'জন্মদিনের গান';
     });
 
+    // Try playing immediately on page load; fallback to first interaction if browser blocks autoplay
+    birthdayAudio.start();
+    if (birthdayAudio.isPlaying) {
+      audioLabel.textContent = 'গান চলছে 🎶';
+    }
+
     // Auto-start music on first user interaction anywhere on the page
     const autoStartOnInteraction = () => {
       if (!userToggled && !birthdayAudio.isPlaying) {
